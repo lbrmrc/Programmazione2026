@@ -1,2 +1,3 @@
-Giovanni 30
-Maria 34
+Giovanni M 30 1.83
+Maria F 34 1.68
+Luigi M 29 1.78
