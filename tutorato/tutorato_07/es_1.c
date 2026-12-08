@@ -16,7 +16,7 @@ void stampaStudente(studente s) {
 }
 
 void stampaTuttiStudenti(studente studenti[], int n) {
-    printf("Elenco studenti:\n", i + 1);
+    printf("Elenco studenti:\n");
     for (int i = 0; i < n; i++) {
         printf("Studente %d:\n", i + 1);
         stampaStudente(studenti[i]);
