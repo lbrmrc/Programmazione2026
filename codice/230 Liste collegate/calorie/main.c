@@ -1,39 +1,59 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "listaAlimento.h"
+#include "listaAlimenti.h"
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
+  FILE *pfb, *pft;
+  Record r;
+  Lista listaContenutiCalorici;
   char nome[31];
-  float quantita;
-  Lista l;
-  float calorieTotali;
+  float grammi;
+  float calorieCibo, calorieTotali;
+  nuovaLista(&listaContenutiCalorici);
 
-  FILE* ft;
   if (argc != 3) {
-    printf("Uso: %s fileCalorie filePasto\n", argv[0]);
+    printf("Uso: %s file_calorie file_pasto\n", argv[0]);
     exit(1);
   }
 
-  caricaCalorie(argv[1], &l);
-
-  if ((ft = fopen(argv[2], "rt")) == NULL) {
-    printf("Errore apertura file %s", argv[2]);
+  pfb = fopen(argv[1], "rb");
+  if (pfb == NULL) {
+    printf("Errore apertura file %s\n", argv[1]);
     exit(2);
   }
 
-  calorieTotali = 0.0;
-  // map sulle righe del file di testo e reduce
-  while (fscanf(ft, "%s%f", nome, &quantita) == 2)
-  // calcolo calorie dell'alimento
-  {
-    float calorie100 = calorieAlimento(nome, l);
-    float calorieConsumate = calorie100 * quantita / 100.0;
-    calorieTotali += calorieConsumate;
+  // iterazione file
+  while (fread(&r, sizeof(Record), 1, pfb) == 1){
+    // r itera i record del file
+    insCoda(&listaContenutiCalorici, r);
   }
 
-  fclose(ft);
+  if (fclose(pfb) != 0) {
+    printf("Errore chiusura file\n");
+    exit(3);
+  }
 
-  printf("Calorie totali: %.1f\n", calorieTotali);
+  pft=fopen(argv[2], "rt");
+  if(pft==NULL){
+    printf("Errore apertura file %s\n", argv[2]);
+    exit(5);
+  }
+
+
+  calorieTotali = 0.0;
+  // iterazione del file di testo
+  while (fscanf(pft, "%s%f", nome, &grammi)== 2){
+    calorieCibo = ricercaCalorie(listaContenutiCalorici, nome) *grammi/100.0;
+    calorieTotali +=calorieCibo;
+  }
+
+  if (fclose(pft) != 0){
+    printf("Errore chiusura file %s\n", argv[2]);
+    exit(6);
+  }
+
+  printf("Calorie totali: %.2f\n", calorieTotali);
+
   return 0;
 }
